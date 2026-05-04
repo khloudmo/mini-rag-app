@@ -18,7 +18,7 @@ class DataController(BaseController):
             return False, ResponseSignal.FILE_TYPE_NOT_SUPPORTED
         
         # Calculate file size safely
-        contents = file.file.read()
+        contents =file.file.read()
         file_size = len(contents)
         file.file.seek(0)  # مهم جدا علشان نقدر نقرأ الملف تاني
         
