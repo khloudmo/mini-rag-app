@@ -1,4 +1,4 @@
-from ..LLMInreface import LLMInterface
+from ..LLMInterface import LLMInterface
 from ..LLMEnums import LLMEnums, OpenAIENUM
 from openai import OpenAI
 import logging
@@ -25,7 +25,7 @@ class OpenAIProvider(LLMInterface):
         
         self.client=OpenAI(
             api_key=self.api_key,
-            api_url=self.api_url
+            base_url=self.api_url
         )
         
         self.logger = logging.getLogger(__name__) 
@@ -40,7 +40,7 @@ class OpenAIProvider(LLMInterface):
     def process_text(self, text : str):
         return text[:self.default_input_max_characters].strip()
     
-    def generate_text(self, prompt: str,chat_history:list=[], max_output_tokens: int= None,
+    def generate_text(self, prompt: str,chat_history:list=None, max_output_tokens: int= None,
                       temperature: float= None):
         if not self.client:
             self.logger.error("OpenAI client was not set.")
@@ -53,7 +53,9 @@ class OpenAIProvider(LLMInterface):
         max_output_tokens = max_output_tokens if max_output_tokens is not None else self.default_generation_max_output_tokens
         temperature = temperature if temperature is not None else self.default_generation_temperature
         
-        
+        if chat_history is None:
+          chat_history = []
+          
         chat_history.append(
             self.construct_prompt(prompt=prompt, role=OpenAIENUM.USER.value)
         )
@@ -81,7 +83,7 @@ class OpenAIProvider(LLMInterface):
             return None
         
         response = self.client.embeddings.create(
-            input=text,
+            input=self.process_text(text),
             model=self.embedding_model_id
         )
         

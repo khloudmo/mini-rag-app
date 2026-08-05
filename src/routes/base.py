@@ -1,7 +1,7 @@
 from fastapi import FastAPI, APIRouter , Depends
 import os
-from helpers.config import get_settings, Settings
-
+from src.helpers.config import get_settings, Settings
+from fastapi import Request
 
 
 base_router = APIRouter(
@@ -20,4 +20,15 @@ async def welcome(app_settings: Settings = Depends(get_settings)):
     return {
     "app_name": app_name,
     "app_version": app_version,
+    }
+    
+@base_router.get("/test-ollama")
+async def test_ollama(request: Request):
+
+    answer = request.app.generation_client.generate_text(
+        prompt="Say hello in one sentence."
+    )
+
+    return {
+        "answer": answer
     }
