@@ -1,8 +1,12 @@
-## Mini RAG Application ##
+# Mini RAG Application #
 
 A lightweight Retrieval-Augmented Generation (RAG) application built with FastAPI, Ollama, and Qdrant. The project allows users to upload PDF or text documents, process them into embeddings, store them in a vector database, and ask natural language questions answered using only the uploaded documents.
 
-# Features #
+
+
+
+
+## Features ##
 
 📄 Upload PDF and TXT documents
 
@@ -26,7 +30,7 @@ A lightweight Retrieval-Augmented Generation (RAG) application built with FastAP
 
 🎯 Context-aware question answering
 
-🛠️ Tech Stack
+## Tech Stack ##
 
 Backend
 
@@ -40,7 +44,7 @@ AI & LLM
 
 Ollama
 
-Embedding Models
+## Embedding Models ## 
 
 Large Language Models (LLMs)
 
@@ -52,7 +56,7 @@ Database
 
 MongoDB
 
-Libraries
+## Libraries ##
 
 Pydantic
 
@@ -64,7 +68,7 @@ PyPDF
 
 LangChain Text Splitters
 
-📂 Project Structure
+# Project Structure #
 
 src/
 ├── controllers/
@@ -77,7 +81,7 @@ src/
 ├── assets/
 └── main.py
 
-⚙️ Installation
+## Installation ##
 
 Clone the repository:
 
@@ -94,9 +98,13 @@ Windows
 
 .venv\Scripts\activate
 
-Install dependencies:
+## Install dependencies: ##
 
 pip install -r requirements.txt
+
+```bash
+python -m uvicorn src.main:app --reload
+```
 
 🔧 Configure Environment Variables
 
@@ -139,13 +147,13 @@ Start the API:
 
 python -m uvicorn src.main:app --reload
 
-📌 API Documentation
+ API Documentation
 
 Swagger UI:
 
 http://127.0.0.1:8000/docs
 
-🚀 API Workflow
+ API Workflow
 
 1️⃣ Upload a document
 
