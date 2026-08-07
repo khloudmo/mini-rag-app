@@ -2,7 +2,7 @@
 
 A lightweight Retrieval-Augmented Generation (RAG) application built with FastAPI, Ollama, and Qdrant. The project allows users to upload PDF or text documents, process them into embeddings, store them in a vector database, and ask natural language questions answered using only the uploaded documents.
 
-✨ Features
+# Features #
 
 📄 Upload PDF and TXT documents
 
