@@ -1,68 +1,253 @@
-# mini-rag
+🚀 Mini RAG Application
 
-This is a minimal implementation of the RAG model for question answering.
+A lightweight Retrieval-Augmented Generation (RAG) application built with FastAPI, Ollama, and Qdrant. The project allows users to upload PDF or text documents, process them into embeddings, store them in a vector database, and ask natural language questions answered using only the uploaded documents.
 
-## Requirements
+✨ Features
 
-- python 3.8 or later
+📄 Upload PDF and TXT documents
 
-### install python using minicoda
+✂️ Automatic document chunking
 
-1) Download and install MiniConda from [here](https://docs.conda.io/en/latest/miniconda.html)
+🧠 Generate embeddings using Ollama
 
-2) Create a new environment using the following command:
+🗂️ Store embeddings in Qdrant Vector Database
 
-```bash
+🔍 Semantic similarity search
 
-$ conda create -n mini-rag python=3.8
-```
+💬 Retrieval-Augmented Generation (RAG)
 
-3) Activate the environment:
+⚡ FastAPI REST API
 
-```bash
-$ conda activate mini-rag python=3.8
-```
+🛢️ MongoDB for metadata storage
 
-## Installation
+🔄 Collection reset support
 
-### Install the required packages
+📚 Multiple document processing
 
-```bash
-$ pip install -r requirements.txt
-```
+🎯 Context-aware question answering
 
-### setup the environment variables
+🛠️ Tech Stack
 
-```bash
-$ cp .env.example .env
-```
+Backend
 
-set your environment variables in the `env` file. like `OPENAI_API_KEY` value.
+FastAPI
 
-### Run Docker Compose Services
+Python 3.12
 
-```bash
-$ cd docker
-$ cp .env.example .env
-```
-update .env with your credentials
+Uvicorn
 
-```bash
-$ cd docker
-$ sudo docker compose up -d
-```
+AI & LLM
 
-## Run the FastApi server 
+Ollama
 
-```bash
-$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
-```
+Embedding Models
 
-```bash
-.\.venv\Scripts\Activate.ps1
-```
+Large Language Models (LLMs)
 
-```bash
+Vector Database
+
+Qdrant
+
+Database
+
+MongoDB
+
+Libraries
+
+Pydantic
+
+Requests
+
+Motor
+
+PyPDF
+
+LangChain Text Splitters
+
+📂 Project Structure
+
+src/
+├── controllers/
+├── helpers/
+├── models/
+├── routes/
+├── stores/
+│   ├── llm/
+│   └── vectordb/
+├── assets/
+└── main.py
+
+⚙️ Installation
+
+Clone the repository:
+
+git clone https://github.com/YOUR_USERNAME/mini-rag-app.git
+cd mini-rag-app
+
+Create a virtual environment:
+
+python -m venv .venv
+
+Activate it:
+
+Windows
+
+.venv\Scripts\activate
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+🔧 Configure Environment Variables
+
+Create a .env file.
+
+Example:
+
+APP_NAME=mini-rag-app
+
+GENERATION_BACKEND=OLLAMA
+EMBEDDING_BACKEND=OLLAMA
+
+OLLAMA_HOST=http://localhost:11434
+
+GENERATION_MODEL_ID=llama3.2
+
+EMBEDDING_MODEL_ID=nomic-embed-text
+EMBEDDING_MODEL_SIZE=768
+
+VECTORDB_BACKEND=QDRANT
+QDRANT_PATH=./qdrant_data
+
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DATABASE=mini_rag
+
+▶️ Run the Application
+
+Start Ollama:
+
+ollama serve
+
+Download the required models:
+
+ollama pull llama3.2
+ollama pull nomic-embed-text
+
+Run MongoDB.
+
+Start the API:
+
 python -m uvicorn src.main:app --reload
-```
 
+📌 API Documentation
+
+Swagger UI:
+
+http://127.0.0.1:8000/docs
+
+🚀 API Workflow
+
+1️⃣ Upload a document
+
+POST /api/v1/data/upload/{project_id}
+
+Returns:
+
+{
+  "file_id": "..."
+}
+
+2️⃣ Process the document
+
+POST /api/v1/data/process/{project_id}
+
+Example:
+
+{
+  "file_id": "...",
+  "chunk_size": 1000,
+  "overlap_size": 20,
+  "do_reset": true
+}
+
+3️⃣ Ask questions
+
+POST /api/v1/query/{project_id}
+
+Example:
+
+{
+  "question": "What are the benefits of AI?"
+}
+
+🔄 RAG Pipeline
+
+User Upload
+      │
+      ▼
+Document Loader
+      │
+      ▼
+Text Chunking
+      │
+      ▼
+Embedding Model
+      │
+      ▼
+Qdrant Vector Database
+      │
+      ▼
+Similarity Search
+      │
+      ▼
+Relevant Context
+      │
+      ▼
+LLM (Ollama)
+      │
+      ▼
+Final Answer
+
+📸 Screenshots
+
+Add screenshots here:
+
+Swagger API
+
+Upload Endpoint
+
+Process Endpoint
+
+Query Endpoint
+
+Successful Responses
+
+🎥 Demo
+
+Add your demo video or GIF here.
+
+🔮 Future Improvements
+
+Streaming responses
+
+Chat history
+
+Hybrid Search
+
+Reranking
+
+Source citation
+
+Multi-document retrieval
+
+Authentication
+
+Web Interface (Next.js or Streamlit)
+
+👩‍💻 Author
+
+Kholoud Mohamed
+
+AI Engineer | NLP | LLMs | RAG | FastAPI
+
+GitHub:https://github.com/khloudmo
