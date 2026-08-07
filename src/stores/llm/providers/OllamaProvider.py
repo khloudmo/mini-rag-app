@@ -122,7 +122,7 @@ class OllamaProvider(LLMInterface):
             response.raise_for_status()
 
             data = response.json()
-
+            print("Embedding generated")
             return data["embedding"]
 
         except Exception as e:

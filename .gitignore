@@ -167,6 +167,15 @@ venv.bak/
 # mkdocs documentation
 /site
 
+# Qdrant local data
+qdrant_db/
+
+# Uploaded files
+src/controllers/assets/files/
+
+# Python
+__pycache__/
+*.pyc
 # mypy
 .mypy_cache/
 .dmypy.json

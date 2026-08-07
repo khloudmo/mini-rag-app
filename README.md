@@ -58,3 +58,11 @@ $ sudo docker compose up -d
 $ uvicorn main:app --reload --host 0.0.0.0 --port 5000
 ```
 
+```bash
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+python -m uvicorn src.main:app --reload
+```
+

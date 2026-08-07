@@ -1,18 +1,20 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request
+from fastapi import APIRouter, Depends, UploadFile, File, status, Request
 from fastapi.responses import JSONResponse
 import os
+import aiofiles
+import logging
+
+from uuid import uuid4
+
 from src.helpers.config import get_settings, Settings
 from src.controllers import DataController, ProjectController, ProcessController
-import aiofiles
 from src.models import ResponseSignal
-import logging
 from .schemes.data import ProcessRequest
 from src.models.ProjectModel import ProjectModel
 from src.models.ChunkModel import ChunkModel
 from src.models.AssetModel import AssetModel
-from src.models.db_schemes import DataChunk,Asset
+from src.models.db_schemes import DataChunk, Asset
 from src.models.enums.AssetTypeEnum import AssetTypeEnum
-
 
 logger = logging.getLogger('uvicorn.error')
 
@@ -22,8 +24,13 @@ data_router = APIRouter(
 )
 
 @data_router.post("/upload/{project_id}")
-async def upload_data(request: Request, project_id: str, file: UploadFile,
-                      app_settings: Settings = Depends(get_settings)):
+async def upload_data(
+    request: Request,
+    project_id: str,
+    file: UploadFile = File(...),
+    app_settings: Settings = Depends(get_settings)
+):
+    
         
     
     project_model = await ProjectModel.create_instance(
@@ -37,7 +44,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
     # validate the file properties
     data_controller = DataController()
 
-    is_valid, result_signal =await data_controller.validate_uploaded_file(file=file)
+    is_valid, result_signal = data_controller.validate_uploaded_file(file=file)
 
     if not is_valid:
         return JSONResponse(
@@ -52,6 +59,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
         orig_file_name=file.filename,
         project_id=project_id
     )
+    print("Generated file_id:", file_id)
 
     try:
         async with aiofiles.open(file_path, "wb") as f:
@@ -83,17 +91,23 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
     asset_record= await asset_model.create_asset(asset=asset_resource)   
 
    # asset = await asset_model.create_asset(asset=asset)
-
+    print("Mongo asset_name:", asset_record.asset_name)
+    
+    print("Mongo id:", asset_record.id)
 
     return JSONResponse(
             content={
                 "signal": ResponseSignal.FILE_UPLOAD_SUCCESS.value,
-                "file_id": str(asset_record.id),
+                "file_id": file_id,
             }
         )
 # PROCESS ENDPOINT
 @data_router.post("/process/{project_id}")
-async def process_endpoint(request: Request, project_id: str, process_request: ProcessRequest):
+async def process_endpoint(
+    request: Request,
+    project_id: str,
+    process_request: ProcessRequest
+):
 
     #file_id = process_request.file_id
     chunk_size = process_request.chunk_size
@@ -198,6 +212,35 @@ async def process_endpoint(request: Request, project_id: str, process_request: P
 
         no_records += await chunk_model.insert_many_chunks(chunks=file_chunks_records)
         no_files +=1
+        
+        texts = [chunk.page_content for chunk in file_chunks]
+
+        vectors = []
+        
+        print("Texts count:", len(texts))
+        for text in texts:
+             print("TEXT SAMPLE:", text[:100])
+             embedding = request.app.embedding_client.embed_text(text)
+             print("Embedding result:", embedding)
+             
+             if embedding is not None:
+                 vectors.append(embedding)
+        print("Number of vectors:", len(vectors))
+        
+        
+        request.app.vector_db.create_collection(
+            collection_name=project_id,
+            embedding_size=request.app.embedding_client.embedding_size,
+        )
+        print("Collection created:", project_id)
+
+        request.app.vector_db.insert_many(
+            collection_name=project_id,
+            texts=texts,
+            vectors=vectors,
+            record_ids=[str(uuid4()) for _ in texts]
+        )
+        print("Inserted", len(vectors), "vectors into Qdrant")
         
     return JSONResponse(
         content={

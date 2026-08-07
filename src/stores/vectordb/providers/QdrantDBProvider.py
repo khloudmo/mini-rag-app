@@ -17,7 +17,7 @@ class QdrantDB(VectorDBInterface):
 
         if distance_method == DistanceMethodEnums.COSINE.value:
             self.distance_method = models.Distance.COSINE
-        elif distance_method == DistanceMethodEnums.DO.value:
+        elif distance_method == DistanceMethodEnums.DOT.value:
             self.distance_method = models.Distance.DOT
         else:
             raise ValueError(f"Unsupported distance method: {distance_method}")
@@ -174,7 +174,7 @@ class QdrantDB(VectorDBInterface):
                     collection_name=collection_name,
                     records=batch_records,
                 )
-
+            print(f"Inserted {len(texts)} vectors into {collection_name}")
             return True
 
         except Exception as e:
@@ -196,11 +196,20 @@ class QdrantDB(VectorDBInterface):
 
         try:
 
-            return self.client.search(
-                collection_name=collection_name,
-                query_vector=vector,
-                limit=limit,
-            )
+            results = self.client.search(
+                 collection_name=collection_name,
+                 query_vector=vector,
+                 limit=limit,
+       )
+
+            return [
+                {
+                 "text": hit.payload["text"],
+                 "score": hit.score,
+                 "metadata": hit.payload.get("metadata", {}),
+               }
+               for hit in results
+          ]
 
         except Exception as e:
             self.logger.error(f"Search failed: {e}")

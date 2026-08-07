@@ -1,11 +1,23 @@
 from fastapi import FastAPI
-from src.routes import base, data
+from src.routes import base, data, query
 from motor.motor_asyncio import AsyncIOMotorClient
+
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
 from src.stores.llm.LLMProviderFactory import LLMProviderFactory
 from src.helpers.config import get_settings
+from src.stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 
 
 app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/")
+async def home():
+    return FileResponse("static/index.html")
 
 
 @app.on_event("startup")
@@ -23,16 +35,33 @@ async def startup_db_client():
         model_id=settings.GENERATION_MODEL_ID)
     
     #embedding client
-    app.embedding_client = llm_provider_factory.create(provider=settings.EMBEDDING_BACKEND)
-    app.embedding_client.set_embedding_model(model_id=settings.EMBEDDING_MODEL_ID
-                                              , embedding_size=settings.EMBEDDING_MODEL_SIZE)
-    
+    app.embedding_client = llm_provider_factory.create(
+        provider=settings.EMBEDDING_BACKEND
+    )
+    app.embedding_client.set_embedding_model(
+        model_id=settings.EMBEDDING_MODEL_ID,
+        embedding_size=settings.EMBEDDING_MODEL_SIZE
+    )
+
+
+
+    vector_db_factory = VectorDBProviderFactory(settings)
+
+    app.vector_db = vector_db_factory.create(
+         provider=settings.VECTORDB_BACKEND
+   )
+
+    app.vector_db.connect()
+
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     app.mongo_conn.close()
+    app.vector_db.disconnect()
 
 #app.router.lifespan.on_startup.append(startup_db_client)
 #app.router.lifespan.on_shutdown.append(shutdown_db_client)
 
 app.include_router(base.base_router)
 app.include_router(data.data_router)
+app.include_router(query.query_router)

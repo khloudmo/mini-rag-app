@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     MONGODB_URI: str
     MONGODB_DATABASE: str
     
+    VECTORDB_BACKEND: str
+    QDRANT_DB_PATH: str
+    QDRANT_DISTANCE_METHOD: str
+    
     GENERATION_BACKEND: str
     EMBEDDING_BACKEND: str
 
