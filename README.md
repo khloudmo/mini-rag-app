@@ -5,6 +5,10 @@ A lightweight Retrieval-Augmented Generation (RAG) application built with FastAP
 
 
 
+https://github.com/user-attachments/assets/f1d1d068-3291-495c-a9a7-652b562a3cd9
+
+
+
 
 ## Features ##
 
